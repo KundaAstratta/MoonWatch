@@ -6,4 +6,10 @@
             <listEntry value="2">@Strings.ChronoStatePaused</listEntry>
         </settingConfig>
     </setting>
+    <setting propertyKey="@Properties.hemisphere" title="@Strings.HemisphereTitle">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.HemisphereNorth</listEntry>
+            <listEntry value="1">@Strings.HemisphereSouth</listEntry>
+        </settingConfig>
+    </setting>
 </settings>

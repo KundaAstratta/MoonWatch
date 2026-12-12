@@ -4,4 +4,8 @@
     <string id="ChronoStateStopped">Stopped</string>
     <string id="ChronoStateRunning">Running</string>
     <string id="ChronoStatePaused">Paused</string>
+    <string id="SettingsTitle">Settings</string>
+    <string id="HemisphereTitle">Hemisphere</string>
+    <string id="HemisphereNorth">Northern</string>
+    <string id="HemisphereSouth">Southern</string>
 </strings>

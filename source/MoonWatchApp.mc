@@ -23,8 +23,16 @@ class MoonWatchApp extends Application.AppBase {
     function onSettingsChanged() as Void {
         if (_view != null) {
             (_view as MoonWatchView).applyChronoSettings();
+            (_view as MoonWatchView).applyHemisphereSettings();
         }
         WatchUi.requestUpdate();
+    }
+
+    // Réglages sur la montre (menu du cadran) : chrono et hémisphère.
+    // AppBase.getSettingsView n'est utilisé que par les cadrans et champs de données.
+    function getSettingsView() as [Views] or [Views, InputDelegates] or Null {
+        var menu = MoonWatchSettings.buildMainMenu();
+        return [menu, new MoonWatchSettingsMenuDelegate()];
     }
 
     // Return the initial view of your application here
