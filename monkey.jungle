@@ -1,1 +1,6 @@
 project.manifest = manifest.xml
+
+# Sources limitées à source/ : le défaut du SDK (base.sourcePath = .\**.mc,
+# voir bin/default.jungle) compile tous les .mc sous le projet, y compris
+# ceux des worktrees placés dans .claude/worktrees/ → redéfinitions en masse.
+base.sourcePath = source
