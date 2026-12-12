@@ -33,6 +33,10 @@ class MoonWatchView extends WatchUi.WatchFace {
     // Chronograph State
     private var _chrono as ChronoStopwatch = new ChronoStopwatch();
 
+    // Hémisphère d'observation (réglage "hemisphere") : en hémisphère sud la
+    // Lune apparaît retournée, le côté éclairé des quartiers est inversé.
+    private var _isSouthern as Boolean = false;
+
     // Per-frame cache
     private var _cachedMoonPhase as Float = 0.0f;
     private var _moonPhaseHour as Number = -1;
@@ -59,6 +63,14 @@ class MoonWatchView extends WatchUi.WatchFace {
         }
     }
 
+    // Applique le réglage hemisphere (0 = Nord, 1 = Sud). Seule l'orientation
+    // des icônes de quartiers en dépend : la valeur de phase (élongation
+    // géocentrique) et l'aiguille sont identiques partout sur Terre.
+    public function applyHemisphereSettings() as Void {
+        var val = Application.Properties.getValue("hemisphere");
+        _isSouthern = (val instanceof Number) && (val as Number) == 1;
+    }
+
     // Load your resources here
     function onLayout(dc as Dc) as Void {
         _centerX = dc.getWidth() / 2;
@@ -71,6 +83,7 @@ class MoonWatchView extends WatchUi.WatchFace {
     // loading resources into memory.
     function onShow() as Void {
         applyChronoSettings();
+        applyHemisphereSettings();
     }
 
     // Update the view
@@ -352,24 +365,35 @@ class MoonWatchView extends WatchUi.WatchFace {
     }
 
     // Icônes des 4 phases lunaires disposées autour du subdial (mode actif).
+    // 12h nouvelle, 3h premier quartier, 6h pleine, 9h dernier quartier.
+    // Hémisphère nord : premier quartier éclairé à droite, dernier à gauche ;
+    // hémisphère sud : l'inverse (nouvelle et pleine sont symétriques).
     private function drawSubdialMoonIcons(dc as Dc, x as Number, y as Number, r as Number) as Void {
         var iconRad = 6;
         var iconDist = r + 12;
+        // Nouvelle lune (12h)
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(x, y - iconDist, iconRad);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawCircle(x, y - iconDist, iconRad);
-        dc.fillCircle(x + iconDist, y, iconRad);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(x + iconDist - iconRad, y - iconRad, iconRad, iconRad * 2);
+        // Premier quartier (3h) et dernier quartier (9h)
+        drawQuarterMoonIcon(dc, x + iconDist, y, iconRad, !_isSouthern);
+        drawQuarterMoonIcon(dc, x - iconDist, y, iconRad, _isSouthern);
+        // Pleine lune (6h)
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(x + iconDist, y, iconRad);
         dc.fillCircle(x, y + iconDist, iconRad);
-        dc.fillCircle(x - iconDist, y, iconRad);
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(x - iconDist, y - iconRad, iconRad, iconRad * 2);
+    }
+
+    // Icône de quartier : disque blanc dont une moitié est masquée en noir.
+    // litRight = true → moitié droite éclairée.
+    private function drawQuarterMoonIcon(dc as Dc, cx as Number, cy as Number, iconRad as Number, litRight as Boolean) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawCircle(x - iconDist, y, iconRad);
+        dc.fillCircle(cx, cy, iconRad);
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        var maskX = litRight ? cx - iconRad : cx;
+        dc.fillRectangle(maskX, cy - iconRad, iconRad, iconRad * 2);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(cx, cy, iconRad);
     }
 
     // Graduations du subdial Équation du temps : repère 0 (triangle) + ticks
